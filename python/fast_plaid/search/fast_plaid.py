@@ -456,6 +456,7 @@ class FastPlaid:
         use_triton_kmeans: bool | None = None,
         metadata: list[dict[str, Any]] | None = None,
         start_from_scratch: int = 1000,
+        centroids: torch.Tensor | None = None,
     ) -> "FastPlaid":
         """Create and saves the FastPlaid index.
 
@@ -517,16 +518,17 @@ class FastPlaid:
             # Use the first device for creation logic
             primary_device = self.devices[0]
 
-            centroids = compute_kmeans(
-                documents_embeddings=documents_embeddings,
-                dim=dim,
-                kmeans_niters=kmeans_niters,
-                device=primary_device,
-                max_points_per_centroid=max_points_per_centroid,
-                n_samples_kmeans=n_samples_kmeans,
-                seed=seed,
-                use_triton_kmeans=use_triton_kmeans,
-            )
+            if centroids is None:
+                centroids = compute_kmeans(
+                    documents_embeddings=documents_embeddings,
+                    dim=dim,
+                    kmeans_niters=kmeans_niters,
+                    device=primary_device,
+                    max_points_per_centroid=max_points_per_centroid,
+                    n_samples_kmeans=n_samples_kmeans,
+                    seed=seed,
+                    use_triton_kmeans=use_triton_kmeans,
+                )
 
             fast_plaid_rust.create(
                 index=self.index,
